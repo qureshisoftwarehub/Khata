@@ -1913,6 +1913,27 @@ function lockScreen(){try{if(sessionStorage.getItem('khata_unlocked')==='1')retu
   i.oninput=()=>{if(i.value===D.set.pin){l.remove();try{sessionStorage.setItem('khata_unlocked','1')}catch(e){}}else if(i.value.length>=D.set.pin.length){i.value='';i.style.outline='3px solid #ff8a8a';setTimeout(()=>i.style.outline='',400)}};
 }
 
+/* ================= NAYA APP (Qureshi Software Hub) =================
+   Is app ka hisaab ab naye app mein: https://apps.qureshibrothers.digital (My Account (Khata) module).
+   Button dabane par is login ka saara data (D) naye app ko link ke zariye chala jata hai (photos nahi). */
+const NEW_APP='https://apps.qureshibrothers.digital/khata/';
+function b64u(bin){return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function bytesBin(b){let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return t}
+async function moveToNew(){
+  if(!confirm('Aap ka saara hisaab naye "Qureshi Software Hub" app mein bheja jayega.\n\nWahan apne naye username aur password se login karein (Qureshi Software Hub se milega).\n\nChalein?'))return;
+  const j=JSON.stringify(D);let raw;
+  try{const s=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));raw='z.'+b64u(bytesBin(new Uint8Array(await new Response(s).arrayBuffer())))}
+  catch(e){raw='j.'+b64u(bytesBin(new TextEncoder().encode(j)))}
+  if(raw.length>1800000){backup();return alert('Aap ka data bohat zyada hai, is liye backup file download ho gayi hai. Naye app mein Settings > "Backup se data wapis layein" se ye file daal dein.')}
+  try{localStorage.setItem(KEY+'_moved',new Date().toISOString())}catch(e){}
+  location.href=NEW_APP+'#import='+raw}
+function newAppBanner(){const v=$('view');if(!v||$('newAppBn'))return;const moved=(()=>{try{return localStorage.getItem(KEY+'_moved')}catch(e){return null}})();
+  const d=document.createElement('div');d.id='newAppBn';d.className='card';d.style.cssText='background:linear-gradient(135deg,#1a82ff,#06132a);color:#fff';
+  d.innerHTML=`<h3 style="color:#fff;margin-top:0">🚀 Naya app aa gaya</h3><div style="font-size:13px;opacity:.92">My Account ab naye <b>Qureshi Software Hub</b> app mein hai. Ek button se aap ka saara hisaab wahan chala jayega.${moved?'<br>✓ Aap pehle bhej chuke hain. Dobara bhej sakte hain.':''}</div>
+  <button class="btn full" style="background:#fff;color:#0b5cd5;margin-top:10px" onclick="moveToNew()">Naye app mein chalein ➜</button>`;
+  v.prepend(d)}
+const _renderNA=render;render=function(){_renderNA.apply(this,arguments);if(tab==='home'||tab==='bhome'||tab==='more')newAppBanner()};
+
 /* ================= START ================= */
 function afterLogin(){setCloud(cloud.st==='busy'?'busy':'ok');const me=loggedIn();if(me)enterUser(me.id,viewing());else{loginScreen2()}}
 async function start(){
